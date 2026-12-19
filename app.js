@@ -1,5 +1,7 @@
 const $ = selector => document.querySelector(selector);
 const paths = {
+  settings:'M4 7H8M14 7H20M4 17H10M16 17H20M14 7A3 3 0 1 1 8 7A3 3 0 1 1 14 7M16 17A3 3 0 1 1 10 17A3 3 0 1 1 16 17',
+  exit:'M10 3H4V21H10M9 12H21M16 7L21 12L16 17',
   home:'M3 10 12 3 21 10V21H15V14H9V21H3Z',
   grid:'M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z',
   inbox:'M2 14 6 4H18L22 14V20H2ZM2 14H8L10 17H14L16 14H22',
@@ -385,6 +387,8 @@ async function navigate(next) {
   $('#projects').hidden = !['Accueil','Projets'].includes(page);
   $('#requests').hidden = page!=='Demandes';
   $('#quotas').hidden = page!=='Quotas';
+  $('#settings').hidden = page!=='Paramètres';
+  $('main').scrollTop = 0;
   window.scrollTo(0,0);
   if (page==='Quotas') await refreshQuotas();
 }
@@ -445,7 +449,10 @@ $('#connect').onsubmit = async event => {
     access='';
   } finally {$('#connect button').disabled=false;}
 };
-$('#logout').onclick=()=>location.reload();
+$('#logout').onclick=()=>{
+  access = '';
+  location.reload();
+};
 window.addEventListener('pagehide',()=>{access='';});
 window.addEventListener('pageshow',event=>{if(event.persisted) location.reload();});
 

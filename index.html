@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg?v=1"><title>Hub · Espace personnel</title><link rel="stylesheet" href="./style.css?v=workflow-5"><script defer src="./app.js?v=workflow-5"></script></head>
+<html lang="fr"><head><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover, interactive-widget=resizes-content"><link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg?v=1"><title>Hub · Espace personnel</title><link rel="stylesheet" href="./style.css?v=mobile-6"><script defer src="./app.js?v=mobile-6"></script></head>
 <body>
 <section id="gate">
 <div class="brand"><img width="38" height="38" src="./favicon.svg?v=1" alt=""> Hub</div>
@@ -12,7 +12,7 @@
 </form></section>
 <aside hidden>
 <div class="brand"><img width="38" height="38" src="./favicon.svg?v=1" alt=""> Hub</div>
-<nav><button data-page="Accueil" class="selected"><i data-icon="home"></i>Accueil</button><button data-page="Projets"><i data-icon="grid"></i>Projets</button><button data-page="Demandes"><i data-icon="inbox"></i>Demandes <b id="count"></b></button><button data-page="Quotas"><i data-icon="chart"></i>Quotas</button><button id="logout">Quitter</button></nav>
+<nav><button data-page="Accueil" class="selected"><i data-icon="home"></i>Accueil</button><button data-page="Projets"><i data-icon="grid"></i>Projets</button><button data-page="Demandes"><i data-icon="inbox"></i>Demandes <b id="count"></b></button><button data-page="Quotas"><i data-icon="chart"></i>Quotas</button><button data-page="Paramètres"><i data-icon="settings"></i>Paramètres</button></nav>
 
 </aside>
 <main hidden>
@@ -24,6 +24,11 @@
 <section id="projects"><div class="row"><h3>Projets <span id="total"></span></h3><label class="search"><i data-icon="search"></i><input id="query" type="search" aria-label="Rechercher un projet" placeholder="Rechercher"></label></div><div id="grid"></div></section>
 <section id="requests" hidden><h1>Demandes</h1><div id="list"></div></section>
 <section id="quotas" hidden><div class="row"><h1>Quotas</h1><button id="refreshQuota" class="primary"><i data-icon="sync"></i>Actualiser</button></div><div id="budget"></div><small id="quotaTime" role="status"></small></section>
+<section id="settings" hidden>
+<h1>Paramètres</h1>
+<div class="paper account"><div><h3>Session GitHub</h3><small>La déconnexion efface le jeton de cet onglet.</small></div>
+<button id="logout" class="secondary"><i data-icon="exit"></i>Se déconnecter</button></div>
+</section>
 </div></main>
 <dialog id="modal"><button id="close" aria-label="Fermer">×</button><div id="detail"></div></dialog>
 <dialog id="editor"><button id="cancel" aria-label="Fermer">×</button><h3>Nouvelle demande</h3>

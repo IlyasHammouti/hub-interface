@@ -63,7 +63,7 @@ a{color:var(--green)}
 [role=alert]{color:#a73524}
 #error:not(:empty){padding:20px 5%}
 @media(max-width:1050px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}aside{width:190px;padding:25px 10px}main{margin-left:190px}.copy{padding:28px}}
-@media(max-width:760px){aside{inset:auto 0 0;width:100%;z-index:3;padding:6px 0 calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}.profile,.brand,#sync span{display:none}nav{display:flex}nav button{font-size:12px;flex-direction:column;gap:4px;padding:8px 0;margin:0}b{display:none}main{margin:0}header{height:68px}.wrap{padding:26px 5% 105px}.actions{gap:1px}.copy{padding:24px 20px}.copy p{font-size:14px;max-width:65%}#grid{gap:10px}.card{padding:15px}.card strong{font-size:16px}.card small{font-size:12px}.card>i{top:16px;right:12px}.row{margin:26px 0 14px}.search input{width:123px;font-size:12px}.search{padding:9px 6px}.symbol{margin-bottom:13px}h3{font-size:21px}dialog{padding:24px}}
+@media(max-width:760px){.profile,.brand,#sync span{display:none}b{display:none}main{margin:0}header{height:68px}.wrap{padding:26px 5% 28px}.actions{gap:1px}.copy{padding:24px 20px}.copy p{font-size:14px;max-width:65%}#grid{gap:10px}.card{padding:15px}.card strong{font-size:16px}.card small{font-size:12px}.card>i{top:16px;right:12px}.row{margin:26px 0 14px}.search input{width:123px;font-size:12px}.search{padding:9px 6px}.symbol{margin-bottom:13px}h3{font-size:21px}dialog{padding:24px}}
 @media(max-width:365px){#grid{grid-template-columns:1fr}#crumb{display:none}.actions{width:100%}}
 
 [hidden]{display:none!important}
@@ -74,7 +74,7 @@ a{color:var(--green)}
 #heroLogin p,details{line-height:1.55}
 #connect{background:white;border:1px solid var(--line);border-radius:0 0 20px 20px;padding:28px}
 summary{cursor:pointer}
-@media(max-width:760px){nav button{font-size:11px}}
+
 
 html{scrollbar-gutter:stable}
 html:has(dialog[open]),body:has(dialog[open]){
@@ -131,3 +131,66 @@ dialog[open]{display:flex;flex-direction:column}
 #hero h2{max-width:70%;overflow-wrap:anywhere}
 .request{overflow-wrap:anywhere}
 .request small{flex-shrink:0;max-width:40%}
+
+.account{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.account h3{font-size:19px;margin-bottom:4px}
+@media(max-width:760px), (max-height:500px) and (pointer:coarse){
+  html{scrollbar-gutter:auto;overscroll-behavior-x:none;overflow-x:clip}
+  body{touch-action:pan-y pinch-zoom;-webkit-text-size-adjust:100%}
+  html:has(main:not([hidden])){overflow:hidden}
+  body:has(main:not([hidden])){
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr) auto;
+    height:100vh;
+    height:100dvh;
+    overflow:hidden;
+    overscroll-behavior:none;
+  }
+  main{
+    grid-row:1;
+    margin:0;
+    min-height:0;
+    overflow:auto;
+    overflow-x:hidden;
+    overscroll-behavior:contain;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  }
+  body:has(dialog[open]) main{overflow:hidden}
+  aside{
+    grid-row:2;
+    position:static;
+    width:auto;
+    border:0;
+    border-top:1px solid var(--line);
+    padding:5px max(3px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(3px,env(safe-area-inset-left));
+  }
+  aside .brand,.profile,nav b{display:none}
+  nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+  nav button{
+    min-width:0;
+    font-size:clamp(10px,2.85vw,12px);
+    letter-spacing:-.25px;
+    flex-direction:column;
+    justify-content:center;
+    gap:5px;
+    padding:7px 0;
+    margin:0;
+    min-height:50px;
+  }
+  nav i,nav svg{width:21px;height:21px}
+  form input,form textarea,select,.search input{font-size:16px;min-width:0}
+  .search{min-width:0;max-width:52%}
+  .search input{width:100%}
+  .card,.paper,.request,#detail,form,form label{min-width:0;overflow-wrap:anywhere}
+  #gate{margin:0 auto;padding-top:calc(22px + env(safe-area-inset-top));padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+  #gate form{padding:18px}
+  #heroLogin{padding:22px}
+  #heroLogin h1{font-size:29px;margin-top:42px}
+  #crumb{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  #sync{padding:12px}
+  #add{font-size:13px;padding:12px;gap:6px}
+  #settings .account{flex-direction:column;align-items:stretch}
+  .row{gap:8px}
+  .wrap{padding-bottom:28px}
+}
