@@ -379,6 +379,12 @@ async function refreshQuotas() {
 }
 $('#refreshQuota').onclick = refreshQuotas;
 
+function refreshVisibleQuotas() {
+  if (page==='Quotas' && !document.hidden && access) refreshQuotas();
+}
+window.setInterval(refreshVisibleQuotas, 5 * 60 * 1000);
+document.addEventListener('visibilitychange',refreshVisibleQuotas);
+
 async function navigate(next) {
   page = next;
   $('#crumb').textContent = page;
