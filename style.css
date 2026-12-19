@@ -75,3 +75,33 @@ a{color:var(--green)}
 #connect{background:white;border:1px solid var(--line);border-radius:0 0 20px 20px;padding:28px}
 summary{cursor:pointer}
 @media(max-width:760px){nav button{font-size:11px}}
+
+body:has(dialog[open]){overflow:hidden}
+dialog{width:min(820px,94vw);padding:0;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+#detail,#editor form{overflow-y:auto;overscroll-behavior:contain;padding:28px 36px}
+#detail h3,#editor h3{margin:0 40px 18px 0;line-height:1.28}
+#editor h3{padding:26px 26px 0;margin-bottom:0}
+#close,#cancel{z-index:2;top:14px;right:14px;background:#edf2ed;color:#173c31;width:40px;height:40px;border-radius:50%;font:26px/1 Arial}
+#close:hover,#cancel:hover{background:#dce7dc}
+.badge{display:inline-block;background:#e6f0e5;color:#215843;font-size:13px;font-weight:600;border-radius:20px;padding:4px 12px;margin:6px 0}
+.notes h4{font-size:17px;margin:20px 0 8px}
+.notes{line-height:1.65}
+.technical{border-top:1px solid var(--line);padding:16px 0;color:var(--soft);font-size:14px}
+.technical select{margin:10px 0}
+.review:not(:has(.verdicts)):has(small:empty){display:none}
+.review{position:sticky;bottom:-28px;background:white;padding:16px 0 22px;margin:18px 0 -28px;border-top:1px solid var(--line)}
+.verdicts{display:flex;gap:12px;margin-bottom:8px}
+.secondary{border:1px solid #b1c2b9;color:var(--green)}
+.feedback{gap:8px;grid-template-columns:1fr auto;margin-bottom:12px}
+.feedback label{grid-column:1/-1}
+.feedback textarea{resize:vertical;max-height:24dvh}
+[role=status]:not(:empty){font-weight:bold;color:#1b614c}
+@media(max-width:600px){
+  #detail,#editor form{padding:24px 18px}
+  #detail h3,#editor h3{font-size:20px;margin-right:44px}
+  #editor h3{padding:24px 18px 0}
+  .review{bottom:-24px;margin-bottom:-24px;padding-bottom:16px}
+  .verdicts button{flex:1;padding:12px 6px}
+}
+@media(max-height:560px){.review{position:static}}

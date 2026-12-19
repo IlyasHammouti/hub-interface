@@ -97,9 +97,15 @@ async function api(url, payload) {
     const path='issues/'+payload.number;
     const issue=await github(path);
     const prior=parseIssue(issue);
-    if (issue.pull_request || issue.state!=='open' || prior.title!==payload.title || prior.status!==payload.previous)
+    if (issue.pull_request || issue.state!=='open' || prior.title!==payload.title || prior.status!==payload.previous || prior.body!==payload.body)
       throw Error('Cette demande a changé. Actualise la page.');
-    return parseIssue(await github(path,'PATCH',{title:'['+payload.status+'] '+prior.title}));
+    const changes = {title:'['+payload.status+'] '+prior.title};
+    if (payload.verdict) {
+      const date = new Date().toLocaleDateString('fr-FR');
+      changes.body = prior.body + '\n\n## Revue du ' + date + ' · ' + payload.status;
+      if (payload.note) changes.body += '\n' + payload.note;
+    }
+    return parseIssue(await github(path,'PATCH',changes));
   }
 }
 function link(text, url) {
@@ -121,6 +127,14 @@ function documentView(node, content) {
       continue;
     }
     if (paragraph.startsWith('[Contexte](CONTEXT.md)')) continue;
+    if (paragraph.startsWith('## ') && paragraph.includes('\n')) {
+      const [heading,...lines] = paragraph.split('\n');
+      node.append(element('h4',heading.slice(3)));
+      const remainder = element('div','');
+      documentView(remainder,lines.join('\n'));
+      node.append(remainder);
+      continue;
+    }
     const block = element(paragraph.startsWith('##')?'h4':'p','');
     const parts = paragraph.replace(/^#+ /,'').replaceAll('`','').split(/(\[[^\]]+\]\(https:\/\/[^)]+\))/g);
     for (const part of parts) {
@@ -134,6 +148,7 @@ function modal(title) {
   const content = element('div','');
   $('#detail').replaceChildren(element('h3',title),content);
   $('#modal').showModal();
+  $('#detail').scrollTop = 0;
   return content;
 }
 async function projectView(id) {
@@ -149,28 +164,89 @@ async function projectView(id) {
   content.append(add);
   if (repo) content.append('  ',link('Voir le dépôt','https://github.com/IlyasHammouti/'+repo));
 }
-function issueView(item) {
+function issueView(item,confirmation='') {
   const content = modal(item.title);
-  const notes = element('div','');
+  const badge = element('span',item.status,'badge');
+  if (confirmation) {
+    const notice = element('small',confirmation);
+    notice.setAttribute('role','status');
+    content.append(notice);
+  }
+  const notes = element('div','','notes');
   documentView(notes,item.body);
-  const picker = element('select','');
-  picker.disabled = !!data.offline;
-  picker.setAttribute('aria-label','Statut de la demande');
-  data.statuses.slice(0,-1).forEach(status => picker.add(new Option(status,status,false,item.status===status)));
-  const save = element('button','Enregistrer le statut','primary');
+  const controls = element('div','','review');
   const message = element('small','');
+  message.setAttribute('role','status');
+  const technical = element('details','','technical');
+  const picker = element('select','');
+  picker.setAttribute('aria-label','Statut de la demande');
+  const choices = data.statuses.slice(0,-1);
+  if (!choices.includes(item.status)) choices.unshift(item.status);
+  choices.forEach(status => picker.add(new Option(status,status,false,item.status===status)));
+  const save = element('button','Enregistrer le statut','primary');
   save.disabled = true;
   picker.onchange = () => save.disabled = picker.value===item.status;
-  save.onclick = async () => {
-    save.disabled = true;
+  save.onclick = () => update(picker.value);
+  technical.append(element('summary','Modifier le statut manuellement'),picker,save);
+  const approve = element('button','Je valide','primary');
+  const correct = element('button','À corriger','secondary');
+  const feedback = element('form','','feedback');
+  const input = element('textarea','');
+  input.required = true;
+  input.maxLength = 2000;
+  input.rows = 3;
+  const label = element('label','Que faut-il corriger ?');
+  label.append(input);
+  const submit = element('button','Envoyer le retour','primary');
+  const cancel = element('button','Annuler');
+  cancel.type = 'button';
+  feedback.append(label,submit,cancel);
+  feedback.hidden = true;
+  const actions = element('div','','verdicts');
+  actions.append(approve,correct);
+  const help = element('small','Ton avis est enregistré dans le ticket. La fusion reste une étape séparée.');
+  if (item.status==='En revue') controls.append(actions,feedback,help);
+  controls.append(message);
+  content.append(badge,notes,technical,link('Ouvrir sur GitHub',item.url),controls);
+  correct.onclick = () => {
+    feedback.hidden = false;
+    actions.hidden = true;
+    input.focus();
+    feedback.scrollIntoView({block:'nearest'});
+  };
+  cancel.onclick = () => {
+    feedback.hidden = true;
+    actions.hidden = false;
+    correct.focus();
+  };
+  approve.onclick = () => update('Validé',true);
+  feedback.onsubmit = event => {
+    event.preventDefault();
+    if (!input.value.trim()) {
+      message.textContent = 'Indique la correction souhaitée.';
+      input.focus();
+      return;
+    }
+    update('À corriger',true,input.value.trim());
+  };
+
+  async function update(status,verdict=false,note='') {
+    const fields = [picker,save,approve,correct,input,submit,cancel];
+    fields.forEach(field=>field.disabled=true);
+    message.textContent = 'Enregistrement…';
     try {
-      const result = await api('/status',{number:item.number,title:item.title,previous:item.status,status:picker.value});
+      const result = await api('/status',{number:item.number,title:item.title,previous:item.status,
+        body:item.body,status,verdict,note});
       Object.assign(item,result);
       render();
-      message.textContent = 'Statut enregistré sur GitHub.';
-    } catch (error) { message.textContent = error.message; }
-  };
-  content.append(picker,notes,save,'  ',link('Ouvrir sur GitHub',item.url),message);
+      if (!content.isConnected || !$('#modal').open) return;
+      issueView(item,verdict ? 'Avis enregistré sur GitHub.' : 'Statut enregistré sur GitHub.');
+    } catch (error) {
+      message.textContent = error.message;
+      fields.forEach(field=>field.disabled=false);
+      save.disabled = picker.value===item.status;
+    }
+  }
 }
 function showProjects() {
   const grid = $('#grid');
