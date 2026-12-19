@@ -87,7 +87,6 @@ async function api(url, payload) {
     }
     return {projects,issues,statuses:['À préciser','Prêt','En cours','Bloqué','En revue','Terminé']};
   }
-  if (url==='/budget') return documentText('budget/TOKENS.md');
   if (url.startsWith('/project/')) return documentText('projets/'+encodeURIComponent(url.slice(9))+'/STATE.md');
   if (url==='/ideas') {
     const project=data.projects[payload.project]?.[0] || 'HUB';
@@ -144,10 +143,39 @@ function documentView(node, content) {
     node.append(block);
   }
 }
+let savedScroll = null;
+function openDialog(dialog) {
+  if (dialog.open) return;
+  if (savedScroll === null) savedScroll = window.scrollY;
+  document.body.style.setProperty('--page-offset',-savedScroll+'px');
+  dialog.showModal();
+}
+
+for (const dialog of document.querySelectorAll('dialog')) {
+  function outside(event) {
+    const bounds = dialog.getBoundingClientRect();
+    return event.clientX < bounds.left || event.clientX > bounds.right ||
+           event.clientY < bounds.top || event.clientY > bounds.bottom;
+  }
+  let startedOutside = false;
+  dialog.addEventListener('pointerdown',event=>{
+    startedOutside = event.target===dialog && outside(event);
+  });
+  dialog.addEventListener('click',event=>{
+    if (startedOutside && event.target===dialog && outside(event)) dialog.close();
+    startedOutside = false;
+  });
+  dialog.addEventListener('close',()=>{
+    if (document.querySelector('dialog[open]') || savedScroll===null) return;
+    document.body.style.removeProperty('--page-offset');
+    window.scrollTo(0,savedScroll);
+    savedScroll = null;
+  });
+}
 function modal(title) {
   const content = element('div','');
   $('#detail').replaceChildren(element('h3',title),content);
-  $('#modal').showModal();
+  openDialog($('#modal'));
   $('#detail').scrollTop = 0;
   return content;
 }
@@ -284,6 +312,57 @@ function render() {
   }
   if (!data.issues.length) $('#list').textContent = 'Aucune demande ouverte.';
 }
+const providers = [
+  ['claude','Claude Code','#c66840','https://claude.ai/settings/usage'],
+  ['codex','Codex','#176553','https://chatgpt.com/codex/settings/usage']
+];
+
+function localTime(seconds) {
+  return new Date(seconds*1000).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+}
+
+function quotaGauge(title, sample, color) {
+  const box = element('div','','gauge');
+  const expired = sample && sample.reset*1000<=Date.now();
+  const valid = sample && !expired && Number.isFinite(sample.remaining) &&
+    sample.remaining>=0 && sample.remaining<=100 && Number.isFinite(sample.reset);
+  const percent = valid ? Math.floor(sample.remaining) : 0;
+  const ring = element('div','','ring');
+  ring.style.setProperty('--arc',percent+'%');
+  ring.style.setProperty('--tone',color);
+  ring.append(element('strong',valid ? percent+' %' : '—'));
+  const detail = valid ? 'Recharge le '+localTime(sample.reset) : expired ? 'Relevé expiré' : 'En attente';
+  box.append(element('strong',title),ring,element('small',detail));
+  return box;
+}
+
+async function refreshQuotas() {
+  const button = $('#refreshQuota');
+  if (button.disabled) return;
+  button.disabled = true;
+  $('#quotaTime').textContent = 'Lecture du HUB…';
+  const cards = await Promise.all(providers.map(async ([id,name,color,url])=>{
+    let report = {};
+    let note = 'Aucun relevé';
+    try {
+      const file = await github('contents/budget/'+id+'.json?ref=main');
+      report = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(file.content),c=>c.charCodeAt(0))));
+      note = 'Relevé du '+localTime(report.measured);
+    } catch (error) {
+      if (error.status!==404) note = 'Lecture indisponible';
+    }
+    const card = element('article','','paper');
+    const gauges = element('div','','gauges');
+    gauges.append(quotaGauge('5 heures',report.short,color),quotaGauge('7 jours',report.week,color));
+    card.append(element('h3',name),element('small',note),gauges,link('Voir le compteur ↗',url));
+    return card;
+  }));
+  $('#budget').replaceChildren(...cards);
+  $('#quotaTime').textContent = 'Quota restant · HUB consulté à '+new Date().toLocaleTimeString('fr-FR');
+  button.disabled = false;
+}
+$('#refreshQuota').onclick = refreshQuotas;
+
 async function navigate(next) {
   page = next;
   $('#crumb').textContent = page;
@@ -293,16 +372,12 @@ async function navigate(next) {
   $('#requests').hidden = page!=='Demandes';
   $('#quotas').hidden = page!=='Quotas';
   window.scrollTo(0,0);
-  if (page==='Quotas') {
-    $('#budget').textContent = 'Lecture du budget…';
-    try {documentView($('#budget'),await api('/budget'));}
-    catch (error) {$('#budget').textContent = error.message;}
-  }
+  if (page==='Quotas') await refreshQuotas();
 }
 function newIdea(id) {
   $('#project').value = id;
   $('#notice').textContent = '';
-  $('#editor').showModal();
+  openDialog($('#editor'));
 }
 $('#editor form').onsubmit = async event => {
   event.preventDefault();
@@ -312,6 +387,7 @@ $('#editor form').onsubmit = async event => {
     const item = await api('/ideas',{project:$('#project').value,title:$('#title').value,body:$('#body').value});
     data.issues.unshift(item);
     render();
+    savedScroll = 0;
     $('#editor').close();
     $('#editor form').reset();
     navigate('Demandes');

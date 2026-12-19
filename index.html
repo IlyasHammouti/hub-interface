@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hub · Espace personnel</title><link rel="stylesheet" href="./style.css"><script defer src="./app.js"></script></head>
+<html lang="fr"><head><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hub · Espace personnel</title><link rel="stylesheet" href="./style.css?v=quotas-4"><script defer src="./app.js?v=quotas-4"></script></head>
 <body>
 <section id="gate">
 <div class="brand"><span class="mark">✳</span> Hub</div>
@@ -23,7 +23,7 @@
 <article id="hero"><canvas aria-hidden="true"></canvas><div class="copy"><div class="eyebrow"><em></em> LOT ACTIF</div><h2>Workflow du HUB</h2><p id="subtitle">Chargement du relais…</p><button id="relay">Voir le relais <i data-icon="arrow"></i></button></div></article></section>
 <section id="projects"><div class="row"><h3>Projets <span id="total"></span></h3><label class="search"><i data-icon="search"></i><input id="query" type="search" aria-label="Rechercher un projet" placeholder="Rechercher"></label></div><div id="grid"></div></section>
 <section id="requests" hidden><h1>Demandes</h1><div id="list"></div></section>
-<section id="quotas" hidden><h1>Quotas</h1><div id="budget" class="paper"></div></section>
+<section id="quotas" hidden><div class="row"><h1>Quotas</h1><button id="refreshQuota" class="primary"><i data-icon="sync"></i>Actualiser</button></div><div id="budget"></div><small id="quotaTime" role="status"></small></section>
 </div></main>
 <dialog id="modal"><button id="close" aria-label="Fermer">×</button><div id="detail"></div></dialog>
 <dialog id="editor"><button id="cancel" aria-label="Fermer">×</button><h3>Nouvelle demande</h3>
