@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Hub</title>
+  <path d="M16 3V29M3 16H29M6.8 6.8L25.2 25.2M6.8 25.2L25.2 6.8"
+        fill="none" stroke="#77b63b" stroke-width="4" stroke-linecap="round"/>
+</svg>

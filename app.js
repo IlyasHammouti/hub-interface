@@ -78,14 +78,21 @@ function parseIssue(issue) {
 }
 async function api(url, payload) {
   if (url==='/data') {
-    const projects=JSON.parse(await documentText('interface/projects.json'));
+    const [directory, budget] = await Promise.all([
+      documentText('interface/projects.json'),
+      documentText('budget/TOKENS.md').catch(()=>null)
+    ]);
+    const projects=JSON.parse(directory);
+    const section = budget?.split(/^### Lot en cours\s*$/m)[1]?.split(/^#{1,3} /m)[0] || '';
+    const links = section.matchAll(/\[([^\]]+)\]\(https:\/\/github\.com\/IlyasHammouti\/HUB\/issues\/(\d+)\)/gi);
+    const batch = Array.from(links,match=>({title:match[1],number:Number(match[2])}));
     const issues=[];
     for (let page=1;;page++) {
       const items=await github('issues?state=open&per_page=100&page='+page);
       issues.push(...items.filter(item=>!item.pull_request).map(parseIssue));
       if (items.length<100) break;
     }
-    return {projects,issues,statuses:['À préciser','Prêt','En cours','Bloqué','En revue','Terminé']};
+    return {projects,issues,batch,budgetAvailable:budget!==null,statuses:['À préciser','Prêt','En cours','Bloqué','En revue','Terminé']};
   }
   if (url.startsWith('/project/')) return documentText('projets/'+encodeURIComponent(url.slice(9))+'/STATE.md');
   if (url==='/ideas') {
@@ -299,14 +306,21 @@ function showProjects() {
 function render() {
   showProjects();
   $('#count').textContent = data.issues.length;
-  const relay = data.issues.find(item=>item.number===2);
-  $('#subtitle').textContent = relay ? relay.status+' · Passage de relais entre agents' : 'Aucun relais ouvert';
-  $('#relay').disabled = !relay;
-  $('#relay').onclick = () => issueView(relay);
+  const active = data.batch.map(entry=>data.issues.find(item=>item.number===entry.number)).filter(Boolean);
+  const relay = active[0];
+  const multiple = active.length>1;
+  $('#hero h2').textContent = multiple ? active.length+' demandes' : relay?.title || 'Demandes';
+  $('#subtitle').textContent = relay ? (multiple ? 'Lot en cours' : relay.status) :
+    (data.budgetAvailable ? 'Aucun relais ouvert' : 'Lot indisponible');
+  $('#relay').disabled = false;
+  $('#relay').firstChild.textContent = relay && !multiple ? 'Voir le relais ' : 'Voir les demandes ';
+  $('#relay').onclick = () => relay && !multiple ? issueView(relay) : navigate('Demandes');
   $('#list').replaceChildren();
-  for (const item of data.issues) {
+  const ordered = [...active,...data.issues.filter(item=>!active.includes(item))];
+  for (const item of ordered) {
     const row = element('button',item.title,'request');
-    row.append(element('small',item.status));
+    const prefix = active.includes(item) ? 'Lot actif · ' : '';
+    row.append(element('small',prefix+item.status));
     row.onclick = () => issueView(item);
     $('#list').append(row);
   }
@@ -398,6 +412,7 @@ $('#add').onclick = () => newIdea('hub');
 $('#close').onclick = () => $('#modal').close();
 $('#cancel').onclick = () => $('#editor').close();
 document.querySelectorAll('nav button').forEach(button=>button.onclick=()=>navigate(button.dataset.page));
+$('#sync').onclick = refresh;
 async function refresh() {
   $('#sync').disabled = true;
   $('#add').disabled = true;

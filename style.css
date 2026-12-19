@@ -8,7 +8,7 @@ button:hover{background:#e8ebe4}
 svg,i{display:inline-block;width:19px;height:19px;flex-shrink:0}
 aside{background:#eff1ea;border-right:1px solid var(--line);position:fixed;inset:0 auto 0 0;width:225px;padding:30px 19px;display:flex;flex-direction:column}
 .brand{font-size:30px;letter-spacing:-1.6px;font-weight:bold;display:flex;align-items:center;gap:10px;margin:0 12px 48px}
-.mark{font:42px/1 Arial;color:#176350}
+
 nav button{display:flex;width:100%;justify-content:start;padding:14px 15px;gap:13px;font-size:15px;margin-bottom:5px;color:#52605a}
 nav .selected{background:#dae6dc;color:#175340;font-weight:600}
 b{margin-left:auto;font-size:12px}
@@ -127,3 +127,7 @@ dialog[open]{display:flex;flex-direction:column}
 .ring strong{display:grid;place-items:center;border-radius:50%;background:white;width:84%;height:84%;font-size:clamp(20px,2.2vw,29px);letter-spacing:-.7px}
 #budget a{font-size:14px}
 #quotaTime{margin-top:14px;font-weight:400;color:var(--soft)}
+
+#hero h2{max-width:70%;overflow-wrap:anywhere}
+.request{overflow-wrap:anywhere}
+.request small{flex-shrink:0;max-width:40%}
